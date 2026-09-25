@@ -14,8 +14,23 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/', function () {
+        $baseAssets = DB::table('assets')
+            ->whereNull('deleted_at')
+            ->where(function ($q) {
+                $q->whereNull('scrap_status')
+                    ->orWhere('scrap_status', '!=', 'sold');
+            })
+            ->where('status', '!=', 'disposed');
+
+        $activeAssetCount = (clone $baseAssets)->whereNotNull('employee_id')->count();
+        $totalAssetCount = (clone $baseAssets)->count();
+        $storageAssetCount = (clone $baseAssets)->whereNull('employee_id')->count();
+
         return view('welcome', [
-            'assetCount' => DB::table('assets')->count(),
+            'activeAssetCount' => $activeAssetCount,
+            'totalAssetCount' => $totalAssetCount,
+            'storageAssetCount' => $storageAssetCount,
+            'assetCount' => $totalAssetCount,
             'supplyCount' => DB::table('supply_items')->count(),
             'stockCount' => DB::table('supply_stocks')->sum('quantity'),
             'locationCount' => DB::table('locations')->count(),

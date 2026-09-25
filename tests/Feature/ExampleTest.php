@@ -16,4 +16,16 @@ class ExampleTest extends TestCase
 
         $response->assertRedirectToRoute('login');
     }
+
+    public function test_dashboard_displays_active_and_total_assets_split_card(): void
+    {
+        $user = \App\Models\User::first();
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Aset Aktif');
+        $response->assertSee('Total Aset');
+        $response->assertSee('Fix Aset');
+        $response->assertSee('Storage IT');
+    }
 }

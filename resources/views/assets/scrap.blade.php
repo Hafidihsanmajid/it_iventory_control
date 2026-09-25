@@ -217,7 +217,7 @@
                         <tr>
                             <th class="w-14 px-5 py-3 text-left text-[10px] font-bold uppercase tracking-[.12em] text-[#8a9790]">No.</th>
                             <th class="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-[.12em] text-[#8a9790]">No. Aset</th>
-                            <th class="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-[.12em] text-[#8a9790]">Perangkat / Device</th>
+                            <th class="min-w-[280px] px-5 py-3 text-left text-[10px] font-bold uppercase tracking-[.12em] text-[#8a9790]">Perangkat / Device</th>
                             <th class="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-[.12em] text-[#8a9790]">Kategori</th>
                             <th class="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-[.12em] text-[#8a9790]">Serial Number</th>
                             <th class="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-[.12em] text-[#8a9790]">Tgl Beli &amp; Usia</th>
@@ -253,7 +253,7 @@
                                     </span>
                                 </td>
 
-                                <td class="px-5 py-4 text-sm">
+                                <td class="min-w-[280px] px-5 py-4 text-sm">
                                     <div class="font-semibold text-[#183a34]">{{ $item->device_name ?: '-' }}</div>
                                     @if ($item->model)
                                         <div class="text-xs text-[#8a9790]">{{ $item->model }}</div>
