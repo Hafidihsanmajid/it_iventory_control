@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+@import '../../node_modules/preline/variants.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../node_modules/preline/dist/*.js';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.vue";
+
+@theme {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+a[href$="/export"] {
+    gap: 0.375rem !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    font-size: 0.75rem !important;
+}
+
+a[href$="/export"]:hover {
+    background: transparent !important;
+}
+
