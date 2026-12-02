@@ -3,13 +3,20 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ $title ?? 'Dashboard' }} | IT Inventory Control</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-[#f7f8f5] font-sans text-[#17221f]">
+    <body
+        class="bg-[#f7f8f5] font-sans text-[#17221f]"
+        data-session-timeout-ms="{{ config('session.idle_timeout', 300) * 1000 }}"
+        data-session-ping-url="{{ route('session.ping') }}"
+        data-session-logout-url="{{ route('logout') }}"
+        data-session-login-timeout-url="{{ route('login', ['timeout' => 1]) }}"
+    >
         <div class="min-h-screen lg:flex">
             <div id="application-sidebar" class="hs-overlay hs-overlay-open:translate-x-0 -translate-x-full fixed inset-y-0 start-0 z-[60] hidden w-72 overflow-y-auto border-e border-[#e5e9e5] bg-white pb-10 transition-all duration-300 lg:relative lg:block lg:translate-x-0">
                 <div class="flex h-20 items-center border-b border-[#eef0ed] px-6"><a href="{{ route('dashboard') }}" class="flex items-center gap-3 font-semibold text-[#183a34]"><span class="grid size-9 place-items-center rounded-xl bg-[#e5d36c] font-display text-sm font-bold shadow-[3px_3px_0_#183a34]">IT</span><span>Inventory Control</span></a></div>

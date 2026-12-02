@@ -12,7 +12,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'store'])->name('login.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'session.idle'])->group(function () {
     Route::get('/', function () {
         $baseAssets = DB::table('assets')
             ->whereNull('deleted_at')
@@ -838,6 +838,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/data-barang/supplies/{supply}/edit', [SupplyController::class, 'edit'])->name('supplies.edit');
     Route::put('/data-barang/supplies/{supply}', [SupplyController::class, 'update'])->name('supplies.update');
     Route::delete('/data-barang/supplies/{supply}', [SupplyController::class, 'destroy'])->name('supplies.destroy');
+
+    Route::post('/session/ping', function () {
+        return response()->noContent();
+    })->name('session.ping');
 
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });

@@ -16,6 +16,11 @@
             <section class="relative w-full max-w-[430px] rounded-2xl border border-white/15 bg-[#f4f2e9] p-7 shadow-2xl sm:p-10">
                 <div class="mb-10 flex items-center justify-center gap-3 font-display font-bold text-[#183a34]"><span class="grid size-11 place-items-center rounded-xl bg-[#e5d36c] text-lg shadow-[4px_4px_0_#183a34]">IT</span><span>Inventory Control</span></div>
                 <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
+                    @if (session('status') || request()->boolean('timeout'))
+                        <div role="alert" class="rounded-lg border border-[#e5d36c] bg-[#fdf9e7] px-4 py-3 text-xs font-medium text-[#6b5610]">
+                            {{ session('status') ?? 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 5 menit. Silakan masuk kembali.' }}
+                        </div>
+                    @endif
                     @csrf
                     <div><label for="username" class="mb-2 block text-sm font-semibold">Username</label><input id="username" name="username" type="text" value="{{ old('username') }}" placeholder="Masukkan username" autocomplete="username" required autofocus class="block w-full rounded-lg border border-[#d9e4dd] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#a0aaa5] focus:border-[#183a34] focus:ring-2 focus:ring-[#183a34]/10">@error('username')<p class="mt-2 text-xs text-[#b34d38]">{{ $message }}</p>@enderror</div>
                     <div><label for="password" class="mb-2 block text-sm font-semibold">Password</label><input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required class="block w-full rounded-lg border border-[#d9e4dd] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#a0aaa5] focus:border-[#183a34] focus:ring-2 focus:ring-[#183a34]/10">@error('password')<p class="mt-2 text-xs text-[#b34d38]">{{ $message }}</p>@enderror</div>

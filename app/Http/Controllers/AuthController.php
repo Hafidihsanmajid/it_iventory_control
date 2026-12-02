@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,16 +39,25 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->put('last_activity_at', now()->timestamp);
 
         return redirect()->intended(route('dashboard'));
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): RedirectResponse|JsonResponse
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        if ($request->expectsJson()) {
+            return response()
+                ->json(['logged_out' => true])
+                ->header('Clear-Site-Data', '"cookies", "storage", "cache"');
+        }
+
+        return redirect()
+            ->route('login')
+            ->header('Clear-Site-Data', '"cookies", "storage", "cache"');
     }
 }
