@@ -10,9 +10,9 @@
             <div class="flex items-center gap-3">
                 <a
                     href="{{ route('assets.scrap.export', request()->all()) }}"
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-[#217346]/30 bg-white px-4 py-2.5 text-xs font-semibold text-[#217346] shadow-sm transition hover:bg-[#effaf1]"
+                    class="inline-flex items-center gap-2 rounded-lg border border-[#d9e4dd] bg-white px-4 py-2.5 text-sm font-semibold text-[#168c85] shadow-sm transition hover:bg-[#f0faf9] hover:text-[#0f716c]"
                 >
-                    <span aria-hidden="true" class="grid size-4 place-items-center rounded-sm bg-[#217346] text-[9px] font-bold leading-none text-white">X</span>
+                    <span aria-hidden="true" class="grid size-5 place-items-center rounded bg-[#217346] text-[10px] font-bold leading-none text-white">X</span>
                     Cetak Excel
                 </a>
                 <a

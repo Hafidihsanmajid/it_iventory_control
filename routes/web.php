@@ -87,19 +87,24 @@ Route::middleware('auth')->group(function () {
 
         DB::table('assets')->where('id', $asset)->whereNull('deleted_at')->update([
             'preventive_check_date' => $clearDate ? null : $data['preventive_check_date'],
+            'checksheet_processed_at' => null,
+            'actual_check_date' => null,
+            'checksheet_notes' => null,
             'updated_at' => now(),
         ]);
 
         return redirect()->route('schedule-preventive.index', $request->only(['search', 'category_id', 'per_page']))->with('success', $clearDate ? 'Rencana pengecekan berhasil dihapus.' : 'Rencana pengecekan berhasil disimpan.');
     })->name('schedule-preventive.update');
 
-    Route::post('/maintenance/schedule-preventive/{asset}/process', function (int $asset) {
+    Route::post('/maintenance/schedule-preventive/{asset}/process', function (Request $request, int $asset) {
         DB::table('assets')->where('id', $asset)->whereNull('deleted_at')->whereNotNull('preventive_check_date')->update([
             'checksheet_processed_at' => now(),
+            'actual_check_date' => null,
+            'checksheet_notes' => null,
             'updated_at' => now(),
         ]);
 
-        return redirect()->route('schedule-preventive.index')->with('success', 'Data berhasil diproses ke checksheet.');
+        return redirect()->route('schedule-preventive.index', $request->only(['search', 'category_id', 'per_page']))->with('success', 'Data berhasil diproses ke checksheet.');
     })->name('schedule-preventive.process');
 
     Route::patch('/maintenance/checksheet/{asset}/condition', function (Request $request, int $asset) {
@@ -128,23 +133,79 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('checksheet.index')->with('success', 'Tanggal pengecekan berhasil diperbarui.');
     })->name('checksheet.date.update');
 
+    Route::patch('/maintenance/checksheet/{asset}/notes', function (Request $request, int $asset) {
+        $data = $request->validate([
+            'checksheet_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::table('assets')->where('id', $asset)->whereNull('deleted_at')->update([
+            'checksheet_notes' => ! empty($data['checksheet_notes']) ? trim($data['checksheet_notes']) : null,
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('checksheet.index')->with('success', 'Catatan checksheet berhasil diperbarui.');
+    })->name('checksheet.notes.update');
+
     Route::get('/maintenance', function () {
         return redirect()->route('schedule-preventive.index');
     })->name('maintenance.index');
 
     Route::get('/maintenance/checksheet', function (Request $request) {
+        $categoryId = $request->query('category_id');
+        $categoryId = is_numeric($categoryId) ? (int) $categoryId : null;
+
         $items = DB::table('assets')
             ->leftJoin('asset_categories', 'assets.asset_category_id', '=', 'asset_categories.id')
             ->leftJoin('locations', 'assets.location_id', '=', 'locations.id')
             ->whereNull('assets.deleted_at')
             ->whereNotNull('assets.preventive_check_date')
             ->whereNotNull('assets.checksheet_processed_at')
-            ->select('assets.id', 'assets.preventive_check_date', 'assets.actual_check_date', 'asset_categories.name as asset_category', 'assets.device_name', 'assets.model', 'locations.name as location', 'assets.condition')
+            ->when($categoryId, fn ($query) => $query->where('assets.asset_category_id', $categoryId))
+            ->select('assets.id', 'assets.preventive_check_date', 'assets.actual_check_date', 'asset_categories.name as asset_category', 'assets.device_name', 'assets.model', 'locations.name as location', 'assets.condition', 'assets.checksheet_notes')
             ->orderBy('assets.preventive_check_date')
             ->get();
 
-        return view('maintenance.checksheet', ['title' => 'Checksheet', 'items' => $items]);
+        $categories = DB::table('asset_categories')->where('is_active', true)->orderBy('name')->get();
+
+        return view('maintenance.checksheet', [
+            'title' => 'Checksheet',
+            'items' => $items,
+            'categories' => $categories,
+            'selectedCategoryId' => $categoryId,
+        ]);
     })->name('checksheet.index');
+
+    Route::get('/maintenance/checksheet/export', function (Request $request) {
+        $categoryId = $request->query('category_id');
+        $categoryId = is_numeric($categoryId) ? (int) $categoryId : null;
+
+        $items = DB::table('assets')
+            ->leftJoin('asset_categories', 'assets.asset_category_id', '=', 'asset_categories.id')
+            ->leftJoin('locations', 'assets.location_id', '=', 'locations.id')
+            ->whereNull('assets.deleted_at')
+            ->whereNotNull('assets.preventive_check_date')
+            ->whereNotNull('assets.checksheet_processed_at')
+            ->when($categoryId, fn ($query) => $query->where('assets.asset_category_id', $categoryId))
+            ->select('assets.id', 'assets.preventive_check_date', 'assets.actual_check_date', 'asset_categories.name as asset_category', 'assets.device_name', 'assets.model', 'locations.name as location', 'assets.condition', 'assets.checksheet_notes')
+            ->orderBy('assets.preventive_check_date')
+            ->get();
+
+        return response()->streamDownload(function () use ($items) {
+            echo '<html><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:10pt}th{background:#183a34;color:#fff;font-weight:bold;text-align:center}th,td{border:1px solid #b7c9bd;padding:7px 10px}td{vertical-align:top}tr:nth-child(even){background:#f2f7f3}</style></head><body><h2>Data Checksheet Aset IT</h2><table><thead><tr><th style="width:45px">No.</th><th style="width:160px">Kategori Aset</th><th style="width:160px">Nama Device</th><th style="width:200px">Model</th><th style="width:150px">Lokasi</th><th style="width:140px">Rencana Pengecekan</th><th style="width:140px">Tanggal Pengecekan</th><th style="width:100px">Kondisi</th><th style="width:220px">Catatan</th></tr></thead><tbody>';
+            foreach ($items as $index => $item) {
+                $cond = match ($item->condition) {
+                    'good' => 'Bagus',
+                    'normal' => 'Normal',
+                    'damaged' => 'Rusak',
+                    default => '-'
+                };
+                $rencana = $item->preventive_check_date ? \Carbon\Carbon::parse($item->preventive_check_date)->format('d/m/Y') : '-';
+                $aktual = $item->actual_check_date ? \Carbon\Carbon::parse($item->actual_check_date)->format('d/m/Y') : '-';
+                echo '<tr><td style="text-align:center">' . ($index + 1) . '</td><td>' . e($item->asset_category ?: '-') . '</td><td>' . e($item->device_name ?: '-') . '</td><td>' . e($item->model ?: '-') . '</td><td>' . e($item->location ?: '-') . '</td><td style="text-align:center">' . $rencana . '</td><td style="text-align:center">' . $aktual . '</td><td style="text-align:center">' . $cond . '</td><td>' . e($item->checksheet_notes ?: '-') . '</td></tr>';
+            }
+            echo '</tbody></table></body></html>';
+        }, 'data-checksheet-' . now()->format('YmdHis') . '.xls', ['Content-Type' => 'application/vnd.ms-excel; charset=UTF-8']);
+    })->name('checksheet.export');
 
     Route::get('/manajemen-sistem', function (Request $request) {
         $perPage = (int) $request->query('per_page', 10);

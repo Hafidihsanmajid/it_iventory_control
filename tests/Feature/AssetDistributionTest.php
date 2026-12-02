@@ -64,7 +64,7 @@ class AssetDistributionTest extends TestCase
             'notes' => 'Distribusi via departemen',
         ]);
 
-        $response->assertRedirect(route('assets.distribution'));
+        $response->assertRedirect(route('assets.index'));
 
         $updatedAsset = DB::table('assets')->where('id', $assetId)->first();
         $this->assertEquals($employee->id, $updatedAsset->employee_id);
@@ -107,7 +107,7 @@ class AssetDistributionTest extends TestCase
             'notes' => 'Testing distribution date',
         ]);
 
-        $response->assertRedirect(route('assets.distribution'));
+        $response->assertRedirect(route('assets.index'));
 
         $updatedAsset = DB::table('assets')->where('id', $assetId)->first();
         $this->assertEquals($location->id, $updatedAsset->location_id);
@@ -494,7 +494,7 @@ class AssetDistributionTest extends TestCase
         $this->assertEquals('Dikembalikan karena karyawan resign', $movement->notes);
 
         // 3. Visit Input Aset page: Verify both tables are rendered and items correctly separated
-        $inputAsetResponse = $this->actingAs($user)->get(route('assets.index'));
+        $inputAsetResponse = $this->actingAs($user)->get(route('assets.index', ['per_page' => 100]));
         $inputAsetResponse->assertStatus(200);
 
         // Table 1 header
@@ -530,7 +530,7 @@ class AssetDistributionTest extends TestCase
             'notes' => 'Redistribusi aset bekas dari Storage IT',
         ]);
 
-        $distributeResponse->assertRedirect(route('assets.distribution'));
+        $distributeResponse->assertRedirect(route('assets.index'));
 
         $redistributedAsset = DB::table('assets')->where('id', $assetId)->first();
         $this->assertEquals($targetEmployee->id, $redistributedAsset->employee_id);

@@ -163,7 +163,7 @@ class AssetController extends Controller
             ]);
         });
 
-        return redirect()->route('assets.distribution')->with('success', 'Aset berhasil didistribusikan.');
+        return redirect()->route('assets.index')->with('success', 'Aset berhasil didistribusikan.');
     }
 
     public function relocate(Request $request, int $asset): RedirectResponse
